@@ -1,4 +1,15 @@
-# azure-container-app
+# azure-container-app-job
+
+### Changelog
+
+| Version    | Changes |
+| -------- | ------- |
+| v1.0.0  | First stable, synced with all projects.   |
+
+
+
+
+
 
 Sample input:
 
