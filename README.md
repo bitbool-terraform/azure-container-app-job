@@ -4,6 +4,7 @@
 
 | Version    | Changes |
 | -------- | ------- |
+| v1.0.1  | Multiple trigger rules support (type changed to list)    |
 | v1.0.0  | First stable, synced with all projects.   |
 
 

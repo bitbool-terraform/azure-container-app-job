@@ -34,17 +34,26 @@ resource "azurerm_container_app_job" "container_app_job" {
         max_executions = var.event_trigger_config.scale.max_executions
         polling_interval_in_seconds = var.event_trigger_config.scale.polling_interval_in_seconds
 
-        rules {
-          name = var.event_trigger_config.rules.name
-          custom_rule_type = var.event_trigger_config.rules.custom_rule_type
+        dynamic "rules" {
+          for_each = var.event_trigger_config.rules == null ? [] : var.event_trigger_config.rules
 
-          authentication {
-            secret_name       = var.event_trigger_config.rules.secret_name
-            trigger_parameter = var.event_trigger_config.rules.trigger_parameter
+          content {
+            name             = rules.value.name
+            custom_rule_type = rules.value.custom_rule_type
+
+            authentication {
+              secret_name       = rules.value.secret_name
+              trigger_parameter = rules.value.trigger_parameter
+            }
+
+            metadata = {
+              queueName    = rules.value.queue_name
+              messageCount = rules.value.message_count
+              namespace    = rules.value.namespace
+            }
           }
-
-          metadata = var.event_trigger_config_metadata
         }
+
       }
     }
   }
