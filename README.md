@@ -1,9 +1,46 @@
 # azure-container-app-job
 
+```
+container_app_job = {
+    # Required
+    name
+    location
+    resource_group
+    environment_id
+    workload_profile
+
+    # Optional
+    tags = {}
+
+    trigger = {
+        type = "manual"|"event"|"schedule"
+
+        # common
+        config_parallelism
+        replica_completion_count
+
+        # event
+        scale = {
+            min_executions
+            max_executions
+            polling_interval_in_seconds
+            rules = {
+                name
+                custom_rule_type
+                secret_name
+                trigger_parameter
+                metadata = {}
+            }
+        }
+    }
+}
+```
+
 ### Changelog
 
 | Version    | Changes |
 | -------- | ------- |
+| **v2.0.0**  | Major, backwards incompatible upgrade. Inputs as dict, not as input vars, default fallbacks in vars, secrets and identities as IDs, "data" retrieval purged, since it creates dependency DAG issues. Added also volume mounts capability. |
 | v1.0.1  | Multiple trigger rules support (type changed to list)    |
 | v1.0.0  | First stable, synced with all projects.   |
 
