@@ -40,6 +40,7 @@ container_app_job = {
 
 | Version    | Changes |
 | -------- | ------- |
+| v2.1.0  | Various fixes and additions    |
 | **v2.0.0**  | Major, backwards incompatible upgrade. Inputs as dict, not as input vars, default fallbacks in vars, secrets and identities as IDs, "data" retrieval purged, since it creates dependency DAG issues. Added also volume mounts capability. |
 | v1.0.1  | Multiple trigger rules support (type changed to list)    |
 | v1.0.0  | First stable, synced with all projects.   |

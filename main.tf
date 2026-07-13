@@ -60,7 +60,7 @@ resource "azurerm_container_app_job" "container_app_job" {
   }
 
   dynamic "secret" {
-    for_each = local.secrets_all
+    for_each = local.secrets_for_secret
 
     content {
       name                =  secret.value.secret_name
@@ -83,7 +83,9 @@ resource "azurerm_container_app_job" "container_app_job" {
   container {
         name    = var.container_app_job.name
         image   = lookup(var.container_app_job,"image",var.image_default)
+
         command = lookup(var.container_app_job,"command",var.command_default)
+        args    = lookup(var.container_app_job,"args",null)
 
         cpu     = lookup(var.container_app_job,"cpu",var.cpu_default)
         memory  = lookup(var.container_app_job,"memory",var.memory_default)
@@ -100,7 +102,7 @@ resource "azurerm_container_app_job" "container_app_job" {
 
 
         dynamic "env" { # secrets
-          for_each = local.secrets_all
+          for_each = local.secrets_for_env
 
           content {
             name        = env.value.envvar_name
@@ -117,20 +119,20 @@ resource "azurerm_container_app_job" "container_app_job" {
         }
 
         dynamic "liveness_probe" {
-          for_each = lookup(lookup(var.container_app_job,"liveness_probe",{}),"enabled",false) == true ? [1] : []
+          for_each = lookup(lookup(var.container_app_job,"liveness_probe",{}),"enabled",var.readiness_probe_defaults.enabled) == true ? [1] : []
 
           content {
-            port                    = lookup(var.container_app_job.liveness_probe,"port",var.liveness_probe_defaults.port)
-            transport               = lookup(var.container_app_job.liveness_probe,"transport",var.liveness_probe_defaults.transport)
-            failure_count_threshold = lookup(var.container_app_job.liveness_probe,"failure_count_threshold",var.liveness_probe_defaults.failure_count_threshold)
-            host                    = lookup(var.container_app_job.liveness_probe,"host",null)
-            initial_delay           = lookup(var.container_app_job.liveness_probe,"initial_delay",var.liveness_probe_defaults.initial_delay)
-            interval_seconds        = lookup(var.container_app_job.liveness_probe,"interval_seconds",var.liveness_probe_defaults.interval_seconds)
-            path                    = lookup(var.container_app_job.liveness_probe,"path",var.liveness_probe_defaults.path)
-            timeout                 = lookup(var.container_app_job.liveness_probe,"timeout",var.liveness_probe_defaults.timeout)
+            port                    = try(var.container_app_job.liveness_probe.port,var.container_app_job.ingress.target_port,var.liveness_probe_defaults.port)
+            transport               = lookup(lookup(var.container_app_job,"liveness_probe",{}),"transport",var.liveness_probe_defaults.transport)
+            failure_count_threshold = lookup(lookup(var.container_app_job,"liveness_probe",{}),"failure_count_threshold",var.liveness_probe_defaults.failure_count_threshold)
+            host                    = lookup(lookup(var.container_app_job,"liveness_probe",{}),"host",null)
+            initial_delay           = lookup(lookup(var.container_app_job,"liveness_probe",{}),"initial_delay",var.liveness_probe_defaults.initial_delay)
+            interval_seconds        = lookup(lookup(var.container_app_job,"liveness_probe",{}),"interval_seconds",var.liveness_probe_defaults.interval_seconds)
+            path                    = lookup(lookup(var.container_app_job,"liveness_probe",{}),"transport",var.liveness_probe_defaults.transport) == "TCP" ? null : lookup(lookup(var.container_app_job,"liveness_probe",{}),"path",var.liveness_probe_defaults.path)
+            timeout                 = lookup(lookup(var.container_app_job,"liveness_probe",{}),"timeout",var.liveness_probe_defaults.timeout)
 
             dynamic "header" {
-              for_each = lookup(var.container_app_job.liveness_probe,"headers",null) != null ? var.container_app_job.liveness_probe.headers : {}
+              for_each = lookup(lookup(var.container_app_job,"liveness_probe",{}),"headers",null) != null ? var.container_app_job.liveness_probe.headers : {}
 
               content {
                 name  = header.value.name
@@ -141,20 +143,21 @@ resource "azurerm_container_app_job" "container_app_job" {
         }
 
         dynamic "readiness_probe" {
-          for_each = lookup(lookup(var.container_app_job,"readiness_probe",{}),"enabled",false) == true ? [1] : []
+          for_each = lookup(lookup(var.container_app_job,"readiness_probe",{}),"enabled",var.readiness_probe_defaults.enabled) == true ? [1] : []
 
           content {
-            port                    = lookup(var.container_app_job.readiness_probe,"port",var.readiness_probe_defaults.port)
-            transport               = lookup(var.container_app_job.readiness_probe,"transport",var.readiness_probe_defaults.transport)
-            failure_count_threshold = lookup(var.container_app_job.readiness_probe,"failure_count_threshold",var.readiness_probe_defaults.failure_count_threshold)
-            host                    = lookup(var.container_app_job.readiness_probe,"host",null)
-            interval_seconds        = lookup(var.container_app_job.readiness_probe,"interval_seconds",var.readiness_probe_defaults.interval_seconds)
-            path                    = lookup(var.container_app_job.readiness_probe,"path",var.readiness_probe_defaults.path)
-            success_count_threshold = lookup(var.container_app_job.readiness_probe,"success_count_threshold",var.readiness_probe_defaults.success_count_threshold)
-            timeout                 = lookup(var.container_app_job.readiness_probe,"timeout",var.readiness_probe_defaults.timeout)
+            port                    = try(var.container_app_job.readiness_probe.port,var.container_app_job.ingress.target_port,var.readiness_probe_defaults.port)
+            transport               = lookup(lookup(var.container_app_job,"readiness_probe",{}),"transport",var.readiness_probe_defaults.transport)
+            failure_count_threshold = lookup(lookup(var.container_app_job,"readiness_probe",{}),"failure_count_threshold",var.readiness_probe_defaults.failure_count_threshold)
+            host                    = lookup(lookup(var.container_app_job,"readiness_probe",{}),"host",null)
+            initial_delay           = lookup(lookup(var.container_app_job,"readiness_probe",{}),"initial_delay",var.readiness_probe_defaults.initial_delay)
+            interval_seconds        = lookup(lookup(var.container_app_job,"readiness_probe",{}),"interval_seconds",var.readiness_probe_defaults.interval_seconds)
+            path                    = lookup(lookup(var.container_app_job,"readiness_probe",{}),"transport",var.readiness_probe_defaults.transport) == "TCP" ? null : lookup(lookup(var.container_app_job,"readiness_probe",{}),"path",var.readiness_probe_defaults.path)
+            success_count_threshold = lookup(lookup(var.container_app_job,"readiness_probe",{}),"success_count_threshold",var.readiness_probe_defaults.success_count_threshold)
+            timeout                 = lookup(lookup(var.container_app_job,"readiness_probe",{}),"timeout",var.readiness_probe_defaults.timeout)
 
             dynamic "header" {
-              for_each = lookup(var.container_app_job.readiness_probe,"headers",null) != null ? var.container_app_job.readiness_probe.headers : {}
+              for_each = lookup(lookup(var.container_app_job,"readiness_probe",{}),"headers",null) != null ? var.container_app_job.readiness_probe.headers : {}
 
               content {
                 name  = header.value.name
@@ -165,19 +168,20 @@ resource "azurerm_container_app_job" "container_app_job" {
         }
 
         dynamic "startup_probe" {
-          for_each = lookup(lookup(var.container_app_job,"startup_proble",{}),"enabled",false) == true ? [1] : []
+          for_each = lookup(lookup(var.container_app_job,"startup_probe",{}),"enabled",var.startup_probe_defaults.enabled) == true ? [1] : []
 
           content {
-            port                    = lookup(var.container_app_job.startup_probe,"port",var.startup_probe_defaults.port)
-            transport               = lookup(var.container_app_job.startup_probe,"transport",var.startup_probe_defaults.transport)
-            failure_count_threshold = lookup(var.container_app_job.startup_probe,"failure_count_threshold",var.startup_probe_defaults.failure_count_threshold)
-            host                    = lookup(var.container_app_job.startup_probe,"host",null)
-            interval_seconds        = lookup(var.container_app_job.startup_probe,"interval_seconds",var.startup_probe_defaults.interval_seconds)
-            path                    = lookup(var.container_app_job.startup_probe,"path",var.startup_probe_defaults.path)
-            timeout                 = lookup(var.container_app_job.startup_probe,"timeout",var.startup_probe_defaults.timeout)
+            port                    = try(var.container_app_job.startup_probe.port,var.container_app_job.ingress.target_port,var.startup_probe_defaults.port)
+            transport               = lookup(lookup(var.container_app_job,"startup_probe",{}),"transport",var.startup_probe_defaults.transport)
+            failure_count_threshold = lookup(lookup(var.container_app_job,"startup_probe",{}),"failure_count_threshold",var.startup_probe_defaults.failure_count_threshold)
+            host                    = lookup(lookup(var.container_app_job,"startup_probe",{}),"host",null)
+            initial_delay           = lookup(lookup(var.container_app_job,"startup_probe",{}),"initial_delay",var.startup_probe_defaults.initial_delay)
+            interval_seconds        = lookup(lookup(var.container_app_job,"startup_probe",{}),"interval_seconds",var.startup_probe_defaults.interval_seconds)
+            path                    = lookup(lookup(var.container_app_job,"startup_probe",{}),"transport",var.startup_probe_defaults.transport) == "TCP" ? null : lookup(lookup(var.container_app_job,"startup_probe",{}),"path",var.startup_probe_defaults.path)
+            timeout                 = lookup(lookup(var.container_app_job,"startup_probe",{}),"timeout",var.startup_probe_defaults.timeout)
 
             dynamic "header" {
-              for_each = lookup(var.container_app_job.startup_probe,"headers",null) != null ? var.container_app_job.startup_probe.headers : {}
+              for_each = lookup(lookup(var.container_app_job,"startup_probe",{}),"headers",null) != null ? var.container_app_job.startup_probe.headers : {}
 
               content {
                 name  = header.value.name

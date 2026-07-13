@@ -18,40 +18,49 @@ variable "memory_default" { default = "0.5Gi" }
 variable "identity_ids_default" { default = [] }
 variable "command_default" { default = null }
 
-# Probe Defaults
+
+variable "secrets_as_list" { default = false }
+
+# Probes
+variable "liveness_probe" { default = {} }
 variable "liveness_probe_defaults" {
-                      default = {
-                          port = 80
-                          transport = "HTTP"
-                          failure_count_threshold = 3
-                          initial_delay = 60
-                          interval_seconds = 30
-                          path = "/"
-                          timeout = 20
-                      } 
-                          }
+    default = {
+        enabled = true
+        port = 80
+        transport = "HTTP"
+        failure_count_threshold = 18
+        initial_delay = 10
+        interval_seconds = 10
+        path = "/"
+        timeout = 5
+    } 
+        }
 
+variable "readiness_probe" { default = {} }
 variable "readiness_probe_defaults" {
-                      default = {
-                          port = 80
-                          transport = "HTTP"
-                          failure_count_threshold = 3
-                          initial_delay = 60
-                          interval_seconds = 30
-                          path = "/"
-                          timeout = 20
-                          success_count_threshold = 3
-                      } 
-                          }
+    default = {
+        enabled = true
+        port = 80
+        transport = "HTTP"
+        failure_count_threshold = 18
+        initial_delay = 0
+        interval_seconds = 10
+        path = "/"
+        timeout = 5
+        success_count_threshold = 1
+    } 
+        }
 
+variable "startup_probe" { default = {} }
 variable "startup_probe_defaults" {
-                      default = {
-                          port = 80
-                          transport = "HTTP"
-                          failure_count_threshold = 3
-                          initial_delay = 60
-                          interval_seconds = 30
-                          path = "/"
-                          timeout = 20
-                      } 
-                          }
+        default = {
+            enabled = true
+            port = 80
+            transport = "TCP"
+            failure_count_threshold = 20
+            initial_delay = 0
+            interval_seconds = 5
+            path = "/"
+            timeout = 5
+    } 
+        }
